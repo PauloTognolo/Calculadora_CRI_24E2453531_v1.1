@@ -1,0 +1,11 @@
+{
+  "dataBase": "2026-06-22",
+  "taxaDesconto": "IPCA+ 10.0000% a.a.",
+  "puMtm": 961.87025178,
+  "puPar": 1014.88756891,
+  "vnaDataBase": 1013.21162619,
+  "durationModificada": 5.7969,
+  "convexidade": 46.6130,
+  "primeiroFluxoFuturo": "2026-07-15",
+  "baseCalculo": "365 dias corridos"
+}

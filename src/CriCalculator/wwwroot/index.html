@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRI 24E2453531 - Calculadora de Precificacao</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f2d52;
+      --navy-mid: #1a4070;
+      --navy-soft: #ebf0f7;
+      --gold: #b8860b;
+      --gold-soft: #fdf6e3;
+      --ink: #172033;
+      --muted: #667085;
+      --subtle: #94a3b8;
+      --line: #d9e0ea;
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --green: #197a56;
+      --red: #a0473f;
+      --red-soft: #fdf0ef;
+      --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 13.5px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    header {
+      min-height: 68px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+    }
+    .brand {
+      padding-right: 24px;
+      border-right: 1px solid rgba(255,255,255,.16);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+    .brand span {
+      display: block;
+      margin-top: 4px;
+      color: #e4c46a;
+      font: 10px/1 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .api-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: rgba(255,255,255,.58);
+      font: 11px/1.4 var(--mono);
+    }
+    #apiDot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f87171;
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 56px;
+      display: grid;
+      gap: 20px;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15,45,82,.07);
+    }
+    .card-header {
+      padding: 11px 20px;
+      background: var(--navy-soft);
+      border-bottom: 1px solid var(--line);
+    }
+    .card-header h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+    }
+    .card-body { padding: 20px; }
+    .field {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 13px;
+    }
+    label {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    input, select, button {
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--navy-mid);
+      box-shadow: 0 0 0 3px rgba(26,64,112,.12);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+    }
+    .alert {
+      margin-top: 14px;
+      padding: 10px 12px 10px 14px;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      background: var(--gold-soft);
+      color: #5a4010;
+      font-size: 11.5px;
+    }
+    .primary-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .metric-primary, .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafbfd;
+    }
+    .metric-primary {
+      min-height: 90px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+      background: var(--navy-soft);
+    }
+    .metric-primary .m-label, .metric .m-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .metric-primary .m-value {
+      color: var(--navy);
+      font: 500 18px/1.2 var(--mono);
+    }
+    .metric-primary .m-sub {
+      color: var(--subtle);
+      font-size: 10px;
+      font-style: italic;
+    }
+    .secondary-metrics, .recon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      padding: 11px 13px;
+      display: grid;
+      gap: 4px;
+    }
+    .metric .m-value {
+      color: var(--ink);
+      font: 500 13px/1.3 var(--mono);
+    }
+    .help {
+      cursor: help;
+      text-decoration: underline dotted rgba(102,112,133,.5);
+      text-underline-offset: 3px;
+    }
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafbfd;
+    }
+    .chart-toolbar button {
+      height: 30px;
+      font-size: 11.5px;
+    }
+    .chart-window-status {
+      margin-left: auto;
+      color: var(--muted);
+      font: 11px/1.4 var(--mono);
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .chart-title {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .chart-box {
+      position: relative;
+      height: 300px;
+    }
+    .chart-legend {
+      margin-top: 8px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-style: italic;
+    }
+    .table-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .table-tools-note {
+      color: var(--subtle);
+      font-size: 11.5px;
+    }
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--navy);
+    }
+    .table-scroll {
+      max-height: 440px;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font: 11.5px/1.4 var(--mono);
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 9px 11px;
+      background: var(--navy);
+      color: rgba(255,255,255,.84);
+      text-align: right;
+      white-space: nowrap;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    th.col-left, td.col-left { text-align: left; }
+    td {
+      padding: 6px 11px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #f7fafd; }
+    tbody tr:hover { background: #edf3fb; }
+    tbody tr.past-row { opacity: .55; }
+    tbody tr.first-future-row { border-left: 3px solid #2e5fa3; }
+    tbody tr.initial-incorporation-row { border-left: 3px solid var(--gold); }
+    td.extraordinary-cell {
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 700;
+    }
+    .premissas-rendered {
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .premissas-rendered h1 {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      color: var(--navy);
+      font-size: 18px;
+    }
+    .premissa-section {
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafbfd;
+      overflow: hidden;
+    }
+    .premissa-section summary {
+      padding: 10px 12px;
+      background: #f4f7fb;
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      list-style-position: inside;
+    }
+    .premissa-section[open] summary {
+      border-bottom: 1px solid var(--line);
+      background: var(--navy-soft);
+    }
+    .premissa-section-content {
+      padding: 10px 14px 12px;
+    }
+    .premissas-rendered ul {
+      margin: 6px 0 12px 20px;
+      padding: 0;
+    }
+    .premissas-rendered p { margin: 6px 0; color: #344054; }
+    .formula {
+      display: inline-block;
+      max-width: 100%;
+      padding: 1px 6px 2px;
+      overflow-x: auto;
+      vertical-align: baseline;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #f0f4fa;
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .formula-block {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      background: #f0f4fa;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--gold);
+      color: var(--navy);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0 12px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    @media (max-width: 1100px) {
+      .secondary-metrics, .recon-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 860px) {
+      header { padding: 12px 16px; align-items: flex-start; flex-direction: column; }
+      .brand { border-right: 0; padding-right: 0; }
+      main { padding: 16px 16px 40px; }
+      .top-grid, .charts-grid { grid-template-columns: 1fr; }
+      .primary-metrics { grid-template-columns: 1fr; }
+      .secondary-metrics, .recon-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .secondary-metrics, .recon-grid { grid-template-columns: 1fr; }
+      .chart-window-status { width: 100%; margin-left: 0; }
+      .formula { white-space: normal; overflow-wrap: anywhere; }
+      .formula-block { overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Calculadora de Precificacao</h1>
+    <span>CRI · 24E2453531</span>
+  </div>
+  <div class="api-line"><span id="apiDot"></span><span id="apiInfo">Conectando a API local...</span></div>
+</header>
+
+<main>
+  <div class="top-grid">
+    <section class="card">
+      <div class="card-header"><h2>Parametros de Entrada</h2></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="mode">Modo de calculo</label>
+          <select id="mode">
+            <option value="taxa">Taxa MTM -> PU MTM</option>
+            <option value="pu">PU alvo -> Taxa MTM</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dataBase">Data-base</label>
+          <input id="dataBase" type="date" value="2026-06-22">
+        </div>
+        <div class="field" id="rateField">
+          <label for="taxa">Taxa MTM real a.a.</label>
+          <input id="taxa" type="number" step="0.0001" value="10.00">
+        </div>
+        <div class="field" id="puField" style="display:none">
+          <label for="pu">PU alvo</label>
+          <input id="pu" type="number" step="0.0001" value="1000.00">
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="calc" type="button">Calcular</button>
+          <button class="btn-secondary" id="csv" type="button">Exportar CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Resultados</h2></div>
+      <div class="card-body">
+        <div class="primary-metrics">
+          <div class="metric-primary" id="mPrimary1Card">
+            <span class="m-label help" id="mPrimary1Label">PU MTM</span>
+            <span class="m-value" id="mPrimary1Value">-</span>
+            <span class="m-sub" id="mPrimary1Sub">Valor a mercado</span>
+          </div>
+          <div class="metric-primary" id="mPrimary2Card">
+            <span class="m-label help" id="mPrimary2Label">PU PAR</span>
+            <span class="m-value" id="mPrimary2Value">-</span>
+            <span class="m-sub" id="mPrimary2Sub">Valor na curva de emissao</span>
+          </div>
+          <div class="metric-primary" id="mPrimary3Card">
+            <span class="m-label help" id="mPrimary3Label">Taxa MTM real a.a.</span>
+            <span class="m-value" id="mPrimary3Value">-</span>
+            <span class="m-sub" id="mPrimary3Sub">Taxa informada ou implicita</span>
+          </div>
+        </div>
+        <div class="secondary-metrics">
+          <div class="metric"><span class="m-label">Taxa MTM real a.a.</span><span class="m-value" id="mTaxa">-</span></div>
+          <div class="metric"><span class="m-label" id="mPuSecondaryLabel">PU MTM</span><span class="m-value" id="mPuSecondary">-</span></div>
+          <div class="metric"><span class="m-label help">VNA na data-base</span><span class="m-value" id="mVnu">-</span></div>
+          <div class="metric"><span class="m-label">Data-base</span><span class="m-value" id="mDataBase">-</span></div>
+          <div class="metric"><span class="m-label">Duration modificada</span><span class="m-value" id="mDur">-</span></div>
+          <div class="metric"><span class="m-label">Convexidade</span><span class="m-value" id="mConv">-</span></div>
+          <div class="metric"><span class="m-label">1o fluxo futuro</span><span class="m-value" id="mFirstFuture">-</span></div>
+          <div class="metric"><span class="m-label">Base de calculo</span><span class="m-value">365 dias corridos</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="reconciliationPanel" style="display:none">
+    <div class="card-header"><h2>Reconciliacao com Agente Fiduciario</h2></div>
+    <div class="card-body">
+      <div class="recon-grid">
+        <div class="metric"><span class="m-label">Ultimo aniversario</span><span class="m-value" id="mLastAnniversary">-</span></div>
+        <div class="metric"><span class="m-label">Proximo aniversario</span><span class="m-value" id="mNextAnniversary">-</span></div>
+        <div class="metric"><span class="m-label">Dias ate data-base</span><span class="m-value" id="mDaysToBase">-</span></div>
+        <div class="metric"><span class="m-label">Dias periodo IPCA</span><span class="m-value" id="mDaysIpca">-</span></div>
+        <div class="metric"><span class="m-label">VNA pos-ultimo aniversario</span><span class="m-value" id="mVnaAfterLast">-</span></div>
+        <div class="metric"><span class="m-label">Mes IPCA usado</span><span class="m-value" id="mIpcaAccrualMonth">-</span></div>
+        <div class="metric"><span class="m-label">IPCA mensal utilizado</span><span class="m-value" id="mIpcaAccrualRate">-</span></div>
+        <div class="metric"><span class="m-label">Fator IPCA pro-rata</span><span class="m-value" id="mIpcaAccrualFactor">-</span></div>
+        <div class="metric"><span class="m-label">VNA na data-base</span><span class="m-value" id="mVnaDataBaseAudit">-</span></div>
+        <div class="metric"><span class="m-label">Fator de juros real ate a data-base</span><span class="m-value" id="mRealAccrualFactor">-</span></div>
+        <div class="metric"><span class="m-label">PU PAR teorico na data-base</span><span class="m-value" id="mPuParTheoretical">-</span></div>
+        <div class="metric"><span class="m-label">PU PAR calculado pelos fluxos</span><span class="m-value" id="mPuParByCashflow">-</span></div>
+        <div class="metric"><span class="m-label">Diferenca auditoria</span><span class="m-value" id="mPuParAuditDiff">-</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Visualizacao do Fluxo</h2></div>
+    <div class="card-body">
+      <div class="chart-toolbar">
+        <button class="btn-secondary" id="chartZoomOut" type="button">- Zoom</button>
+        <button class="btn-secondary" id="chartZoomIn" type="button">+ Zoom</button>
+        <button class="btn-secondary" id="chartZoomReset" type="button">Resetar zoom</button>
+        <span class="chart-window-status" id="chartWindowStatus">Exibindo 0 de 0 parcelas</span>
+      </div>
+      <div class="charts-grid">
+        <div>
+          <div class="chart-title">Juros e Amortizacao por parcela</div>
+          <div class="chart-box"><canvas id="cashChart"></canvas></div>
+          <div class="chart-legend">Juros incorporados representam remuneracao acumulada ao saldo, sem pagamento de caixa nessa data.</div>
+        </div>
+        <div>
+          <div class="chart-title">Evolucao do Saldo Apos Pagamento</div>
+          <div class="chart-box"><canvas id="vnaChart"></canvas></div>
+          <div class="chart-legend">Amortizacao extraordinaria aparece separada da amortizacao programada no grafico de barras.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Fluxo de Caixa Detalhado</h2></div>
+    <div class="table-tools">
+      <span class="table-tools-note">Tabela com colunas economicas principais. O CSV exporta o conjunto tecnico completo.</span>
+      <label class="check-row" for="showTechnicalColumns">
+        <input id="showTechnicalColumns" type="checkbox">
+        Mostrar colunas tecnicas (VNE, fatores e VP)
+      </label>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead id="flowHead"></thead>
+        <tbody id="flowBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Premissas do Modelo</h2></div>
+    <div class="card-body">
+      <div id="premissas" class="premissas-rendered"><p>Carregando premissas...</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let api = 'http://127.0.0.1:5050';
+  let lastRows = [];
+  let currentResult = null;
+  let cashChart;
+  let vnaChart;
+  let recalculateTimer;
+  let chartWindowSize = 60;
+  let chartWindowStart = 0;
+  let chartRows = [];
+
+  const puFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 8, maximumFractionDigits: 8 });
+  const rateFormatter = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const factorFormatter = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 8, maximumFractionDigits: 12 });
+  const metricFormatter = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  const intFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+  function formatPu(value) { return puFormatter.format(Number(value || 0)); }
+  function formatMoneyUnit(value) { return formatPu(value); }
+  function formatRate(value) { return `IPCA+ ${rateFormatter.format(Number(value || 0))} a.a.`; }
+  function formatMonthlyIpca(value) { return `${rateFormatter.format(Number(value || 0))} no mes`; }
+  function formatIpcaMonth(value) {
+    if (!value) return '-';
+    const raw = String(value);
+    const match = raw.match(/^(\d{4})-(\d{1,2})$/);
+    if (!match) return raw;
+    const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const monthIndex = Number(match[2]) - 1;
+    return `${months[monthIndex] || match[2]}/${match[1]}`;
+  }
+  function formatFactor(value) { return factorFormatter.format(Number(value || 0)); }
+  function formatDays(value) { return intFormatter.format(Number(value || 0)); }
+  function formatMetric(value) { return metricFormatter.format(Number(value || 0)); }
+
+  const visibleColumns = [
+    { key: 'paymentDate', label: 'Data de Pagamento', type: 'date' },
+    { key: 'periodDays', label: 'Dias Corridos', type: 'days' },
+    { key: 'vnaUpdated', label: 'Saldo Atualizado antes do Pagamento', type: 'money' },
+    { key: 'interest', label: 'Juros do Periodo', type: 'money' },
+    { key: 'amortization', label: 'Amortizacao Programada', type: 'money' },
+    { key: 'extraordinaryAmortization', label: 'Amortizacao Extraordinaria', type: 'money', highlight: 'extraordinary' },
+    { key: 'totalCashFlow', label: 'Fluxo Bruto', type: 'money' },
+    { key: 'vnaAfter', label: 'Saldo Apos Pagamento', type: 'money' }
+  ];
+
+  const technicalColumns = [
+    { key: 'cashflowStartDate', label: 'Inicio do Periodo', type: 'date' },
+    { key: 'anniversaryDate', label: 'Data Economica', type: 'date' },
+    { key: 'vne', label: 'Saldo Nominal / VNE', type: 'money' },
+    { key: 'interestFactor', label: 'Fator de Juros', type: 'factor' },
+    { key: 'discountFactorPar', label: 'Fator de Desconto na Curva', type: 'factor' },
+    { key: 'discountFactorMtm', label: 'Fator de Desconto MTM', type: 'factor' },
+    { key: 'parCashflow', label: 'Valor Presente na Curva', type: 'money' },
+    { key: 'mtmCashflow', label: 'Valor Presente a Mercado', type: 'money' }
+  ];
+
+  function activeColumns() {
+    return document.getElementById('showTechnicalColumns').checked
+      ? [...visibleColumns.slice(0, 2), ...technicalColumns, ...visibleColumns.slice(2)]
+      : visibleColumns;
+  }
+
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function invalidateCurrentResult() {
+    currentResult = null;
+    lastRows = [];
+    chartRows = [];
+    ['mDataBase','mPrimary1Value','mPrimary2Value','mPrimary3Value','mTaxa','mPuSecondary','mVnu','mDur','mConv',
+     'mFirstFuture','mLastAnniversary','mNextAnniversary','mDaysToBase','mDaysIpca','mVnaAfterLast',
+     'mIpcaAccrualMonth','mIpcaAccrualRate','mIpcaAccrualFactor','mVnaDataBaseAudit','mRealAccrualFactor',
+     'mPuParTheoretical','mPuParByCashflow','mPuParAuditDiff'].forEach(id => setText(id, '-'));
+    document.getElementById('reconciliationPanel').style.display = 'none';
+    document.getElementById('flowHead').innerHTML = '';
+    document.getElementById('flowBody').innerHTML = '';
+    updateChartWindowStatus();
+    cashChart?.destroy();
+    vnaChart?.destroy();
+    cashChart = null;
+    vnaChart = null;
+  }
+
+  function scheduleCalculate(delay = 0) {
+    invalidateCurrentResult();
+    clearTimeout(recalculateTimer);
+    recalculateTimer = setTimeout(() => calculate().catch(err => alert(err.message)), delay);
+  }
+
+  document.getElementById('mode').addEventListener('change', () => {
+    const mode = document.getElementById('mode').value;
+    document.getElementById('rateField').style.display = mode === 'taxa' ? '' : 'none';
+    document.getElementById('puField').style.display = mode === 'pu' ? '' : 'none';
+    scheduleCalculate();
+  });
+  document.getElementById('calc').addEventListener('click', calculate);
+  document.getElementById('csv').addEventListener('click', exportCsv);
+  document.getElementById('showTechnicalColumns').addEventListener('change', () => drawTable(lastRows));
+  document.getElementById('dataBase').addEventListener('change', () => scheduleCalculate());
+  document.getElementById('taxa').addEventListener('input', () => scheduleCalculate(250));
+  document.getElementById('pu').addEventListener('input', () => scheduleCalculate(250));
+  document.getElementById('chartZoomIn').addEventListener('click', () => zoomChart(.75));
+  document.getElementById('chartZoomOut').addEventListener('click', () => zoomChart(1.35));
+  document.getElementById('chartZoomReset').addEventListener('click', resetChartZoom);
+  document.getElementById('cashChart').addEventListener('wheel', handleChartWheel, { passive: false });
+
+  async function discoverApi() {
+    for (let port = 5050; port <= 5060; port++) {
+      try {
+        const base = `http://127.0.0.1:${port}`;
+        const s = await fetch(base + '/api/status').then(r => r.json());
+        if (s.codigo === '24E2453531') {
+          api = base;
+          setText('apiInfo', `Canal Companhia de Securitizacao · FGR Incorporacoes · 127.0.0.1:${s.porta || port}`);
+          document.getElementById('apiDot').style.background = '#4ade80';
+          return s;
+        }
+      } catch {}
+    }
+    setText('apiInfo', 'API nao encontrada (portas 5050-5060)');
+    document.getElementById('apiDot').style.background = '#f87171';
+    throw new Error('Servidor nao encontrado entre as portas 5050 e 5060.');
+  }
+
+  async function status() {
+    await discoverApi();
+  }
+
+  async function calculate() {
+    const dataBase = document.getElementById('dataBase').value;
+    const mode = document.getElementById('mode').value;
+    const url = mode === 'taxa'
+      ? `${api}/api/precificar?data_base=${dataBase}&taxa=${Number(document.getElementById('taxa').value) / 100}`
+      : `${api}/api/precificar?data_base=${dataBase}&pu=${Number(document.getElementById('pu').value)}`;
+
+    const result = await fetch(url).then(r => r.json());
+    if (result.erro) throw new Error(result.erro);
+    currentResult = result;
+    lastRows = result.fluxo || [];
+
+    updatePrimaryMetrics(result, mode);
+    setText('mDataBase', result.dataBase || dataBase);
+    setText('mTaxa', formatRate(result.taxaRealAa));
+    setText('mPuSecondaryLabel', mode === 'pu' ? 'PU MTM calculado' : 'PU MTM');
+    setText('mPuSecondary', formatPu(result.pu));
+    setText('mVnu', formatMoneyUnit(result.vnu));
+    setText('mDur', formatMetric(result.duration));
+    setText('mConv', formatMetric(result.convexidade));
+    setText('mFirstFuture', result.firstFutureAnniversaryDate || '-');
+
+    const hasRecon = result.lastAnniversaryDate && result.nextAnniversaryDate;
+    document.getElementById('reconciliationPanel').style.display = hasRecon ? '' : 'none';
+    setText('mLastAnniversary', result.lastAnniversaryDate || '-');
+    setText('mNextAnniversary', result.nextAnniversaryDate || '-');
+    setText('mDaysToBase', result.daysFromLastAnniversaryToDataBase ?? '-');
+    setText('mDaysIpca', result.daysInCurrentIpcaPeriod ?? '-');
+    setText('mVnaAfterLast', formatMoneyUnit(result.vnaAfterLastAnniversary || 0));
+    setText('mIpcaAccrualMonth', formatIpcaMonth(result.ipcaMonthUsedForDataBaseAccrual));
+    setText('mIpcaAccrualRate', formatMonthlyIpca(result.ipcaRateUsedForDataBaseAccrual || 0));
+    setText('mIpcaAccrualFactor', formatFactor(result.ipcaProRataFactorToDataBase || 0));
+    setText('mVnaDataBaseAudit', formatMoneyUnit(result.vnaDataBase || 0));
+    setText('mRealAccrualFactor', formatFactor(result.realAccrualFactorToDataBase || 0));
+    setText('mPuParTheoretical', formatPu(result.puParTeoricoDataBase || 0));
+    setText('mPuParByCashflow', formatPu(result.puParByCashflow || 0));
+    setText('mPuParAuditDiff', formatPu(result.puParDifference || 0));
+
+    drawTable(lastRows);
+    drawCharts(lastRows, true);
+  }
+
+  function updatePrimaryMetrics(result, mode) {
+    const targetPu = Number(document.getElementById('pu').value || 0);
+    const cards = [
+      ['mPrimary1Label', 'mPrimary1Value', 'mPrimary1Sub', 'mPrimary1Card'],
+      ['mPrimary2Label', 'mPrimary2Value', 'mPrimary2Sub', 'mPrimary2Card'],
+      ['mPrimary3Label', 'mPrimary3Value', 'mPrimary3Sub', 'mPrimary3Card']
+    ];
+    const metrics = mode === 'taxa'
+      ? [
+          ['PU MTM', formatPu(result.pu), 'Valor a mercado', 'Valor presente dos fluxos pela taxa MTM informada.'],
+          ['PU PAR', formatPu(result.puPar), 'Valor na curva de emissao', 'Valor presente dos fluxos pela taxa de emissao de 9,0000% a.a.'],
+          ['Taxa MTM real a.a.', formatRate(result.taxaRealAa), 'Taxa informada', 'Taxa real usada para descontar os fluxos.']
+        ]
+      : [
+          ['Taxa MTM real a.a.', formatRate(result.taxaRealAa), 'Taxa implicita pelo PU alvo', 'Taxa real calculada a partir do PU alvo.'],
+          ['PU PAR', formatPu(result.puPar), 'Valor na curva de emissao', 'Valor presente dos fluxos pela taxa de emissao de 9,0000% a.a.'],
+          ['PU alvo', formatPu(targetPu), 'Entrada do usuario', 'PU informado para resolver a taxa MTM.']
+        ];
+    metrics.forEach((metric, index) => {
+      setText(cards[index][0], metric[0]);
+      setText(cards[index][1], metric[1]);
+      setText(cards[index][2], metric[2]);
+      document.getElementById(cards[index][3]).title = metric[3];
+    });
+  }
+
+  function isInitialIncorporation(row) {
+    return row.anniversaryDate === '2024-06-15' ||
+      (Number(row.totalCashFlow || 0) === 0 &&
+       Number(row.interest || 0) > 0 &&
+       Number(row.vnaAfter || 0) > Number(row.vnaUpdated || 0));
+  }
+
+  function drawTable(rows) {
+    const columns = activeColumns();
+    const firstFuture = rows.find(r => !r.isPast)?.anniversaryDate;
+    document.getElementById('flowHead').innerHTML =
+      `<tr>${columns.map(c => `<th class="${c.type === 'date' ? 'col-left' : ''}" title="${escapeHtml(c.label)}">${escapeHtml(c.label)}</th>`).join('')}</tr>`;
+    document.getElementById('flowBody').innerHTML = rows.map(r => {
+      const classes = [
+        r.isPast ? 'past-row' : '',
+        r.anniversaryDate === firstFuture && !r.isPast ? 'first-future-row' : '',
+        isInitialIncorporation(r) ? 'initial-incorporation-row' : ''
+      ].filter(Boolean).join(' ');
+      return `<tr class="${classes}">${columns.map(c => formatCell(r, c)).join('')}</tr>`;
+    }).join('');
+  }
+
+  function formatCell(row, col) {
+    const value = row[col.key];
+    const isExtra = col.highlight === 'extraordinary' && Number(value || 0) > 0;
+    const cls = [col.type === 'date' ? 'col-left' : '', isExtra ? 'extraordinary-cell' : ''].filter(Boolean).join(' ');
+    return `<td${cls ? ` class="${cls}"` : ''}>${formatByType(value, col.type)}</td>`;
+  }
+
+  function formatByType(value, type) {
+    if (type === 'money') return formatMoneyUnit(value);
+    if (type === 'factor') return formatFactor(value);
+    if (type === 'days') return formatDays(value);
+    return escapeHtml(value ?? '-');
+  }
+
+  function drawCharts(rows, resetWindow = false) {
+    chartRows = rows || [];
+    if (resetWindow) {
+      chartWindowSize = Math.min(chartRows.length || 0, 60);
+      chartWindowStart = 0;
+    }
+    chartWindowSize = clamp(chartWindowSize || 6, Math.min(6, chartRows.length || 6), chartRows.length || 6);
+    chartWindowStart = clamp(chartWindowStart, 0, Math.max(0, chartRows.length - chartWindowSize));
+    const sample = chartRows.slice(chartWindowStart, chartWindowStart + chartWindowSize);
+    updateChartWindowStatus();
+
+    const labels = sample.map(r => r.anniversaryDate);
+    const paidInterest = sample.map(r => isInitialIncorporation(r) ? 0 : Number(r.interest || 0));
+    const incorporatedInterest = sample.map(r => isInitialIncorporation(r) ? Number(r.interest || 0) : 0);
+    const scheduledAmortization = sample.map(r => Number(r.amortization || 0));
+    const extraordinaryAmort = sample.map(r => Number(r.extraordinaryAmortization || 0));
+    const vna = sample.map(r => Number(r.vnaAfter || 0));
+
+    cashChart?.destroy();
+    vnaChart?.destroy();
+    const gridColor = 'rgba(15,45,82,.06)';
+    const tickColor = '#94a3b8';
+    const tickFont = { family: 'Segoe UI', size: 9 };
+
+    cashChart = new Chart(document.getElementById('cashChart'), {
+      type: 'bar',
+      data: { labels, datasets: [
+        { label: 'Juros pagos', data: paidInterest, backgroundColor: '#0f2d52', borderRadius: 1 },
+        { label: 'Juros incorporados', data: incorporatedInterest, backgroundColor: '#7aa7d9', borderRadius: 1 },
+        { label: 'Amortizacao programada', data: scheduledAmortization, backgroundColor: '#b68022', borderRadius: 1 },
+        { label: 'Amortizacao extraordinaria', data: extraordinaryAmort, backgroundColor: '#a0473f', borderRadius: 1 }
+      ]},
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { color: gridColor }, ticks: { color: tickColor, font: tickFont, maxRotation: 45, maxTicksLimit: 14 } },
+          y: { stacked: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Segoe UI', size: 10 } } }
+        },
+        plugins: {
+          legend: { labels: { font: { family: 'Segoe UI', size: 11 }, color: '#536071', boxWidth: 12 } },
+          tooltip: { callbacks: chartTooltipCallbacks(sample, true) }
+        }
+      }
+    });
+
+    vnaChart = new Chart(document.getElementById('vnaChart'), {
+      type: 'line',
+      data: { labels, datasets: [{
+        label: 'Saldo apos pagamento',
+        data: vna,
+        borderColor: '#0f2d52',
+        backgroundColor: 'rgba(15,45,82,.07)',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        tension: .25,
+        fill: true
+      }]},
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: tickColor, font: tickFont, maxRotation: 45, maxTicksLimit: 14 } },
+          y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: 'Segoe UI', size: 10 } } }
+        },
+        plugins: {
+          legend: { labels: { font: { family: 'Segoe UI', size: 11 }, color: '#536071', boxWidth: 12 } },
+          tooltip: { callbacks: chartTooltipCallbacks(sample, false) }
+        }
+      }
+    });
+  }
+
+  function chartTooltipCallbacks(sample, isCashChart) {
+    return {
+      title: items => `Data economica: ${sample[items[0].dataIndex]?.anniversaryDate || '-'}`,
+      afterTitle: items => `Data de pagamento: ${sample[items[0].dataIndex]?.paymentDate || '-'}`,
+      label: ctx => `${ctx.dataset.label}: ${formatMoneyUnit(ctx.parsed.y)}`,
+      afterBody: items => {
+        const row = sample[items[0].dataIndex] || {};
+        const lines = [
+          `Saldo antes: ${formatMoneyUnit(row.vnaUpdated)}`,
+          `Saldo apos: ${formatMoneyUnit(row.vnaAfter)}`,
+          `Amortizacao programada: ${formatMoneyUnit(row.amortization)}`
+        ];
+        if (Number(row.extraordinaryAmortization || 0) > 0) {
+          lines.push(`Amortizacao extraordinaria: ${formatMoneyUnit(row.extraordinaryAmortization)}`);
+          lines.push('Observacao: evento historico ja observado; nao projetado para periodos futuros.');
+        }
+        if (isCashChart && isInitialIncorporation(row)) lines.push('Juros incorporados ao saldo - sem pagamento financeiro nesta data.');
+        return lines;
+      }
+    };
+  }
+
+  function handleChartWheel(event) {
+    if (!chartRows.length) return;
+    event.preventDefault();
+    const rect = event.currentTarget.getBoundingClientRect();
+    const cursorRatio = rect.width ? clamp((event.clientX - rect.left) / rect.width, 0, 1) : .5;
+    zoomChart(event.deltaY < 0 ? .85 : 1.18, cursorRatio);
+  }
+
+  function zoomChart(multiplier, centerRatio = .5) {
+    if (!chartRows.length) return;
+    const oldSize = chartWindowSize;
+    const max = chartRows.length;
+    const min = Math.min(6, max);
+    const newSize = clamp(Math.round(oldSize * multiplier), min, max);
+    const center = chartWindowStart + oldSize * centerRatio;
+    chartWindowSize = newSize;
+    chartWindowStart = clamp(Math.round(center - newSize * centerRatio), 0, Math.max(0, max - newSize));
+    drawCharts(chartRows, false);
+  }
+
+  function resetChartZoom() {
+    if (!chartRows.length) return;
+    chartWindowSize = Math.min(chartRows.length, 60);
+    chartWindowStart = 0;
+    drawCharts(chartRows, false);
+  }
+
+  function updateChartWindowStatus() {
+    const total = chartRows.length || 0;
+    const visible = total ? Math.min(chartWindowSize, total) : 0;
+    setText('chartWindowStatus', `Exibindo ${visible} de ${total} parcelas`);
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function exportCsv() {
+    const rows = currentResult?.fluxo || [];
+    if (!rows.length) { alert('Calcule o fluxo antes de exportar o CSV.'); return; }
+    const n = v => Number(v || 0).toFixed(10);
+    const header = 'cashflow_start_date;anniversary_date;payment_date;dias;vne;vna;interest_factor;discount_factor_par;discount_factor_mtm;pu_interest;pu_amortization;pu_extraordinary_amortization;gross_cashflow;par_cashflow;mtm_cashflow;vna_after\n';
+    const body = rows.map(r => [
+      r.cashflowStartDate, r.anniversaryDate, r.paymentDate, r.periodDays,
+      n(r.vne), n(r.vnaUpdated), n(r.interestFactor), n(r.discountFactorPar), n(r.discountFactorMtm),
+      n(r.puInterest), n(r.puAmortization), n(r.puExtraordinary),
+      n(r.totalCashFlow), n(r.parCashflow), n(r.mtmCashflow), n(r.vnaAfter)
+    ].join(';')).join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(blob),
+      download: 'fluxo_cri_24E2453531.csv'
+    });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function loadPremissas() {
+    try {
+      const markdown = await fetch(api + '/api/premissas').then(r => r.text());
+      document.getElementById('premissas').innerHTML = renderPremissas(markdown);
+    } catch {
+      document.getElementById('premissas').textContent = 'Inicie o server.exe para carregar premissas.md pela API local.';
+    }
+  }
+
+  function escapeHtml(text) {
+    return String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderInlineMarkdown(raw) {
+    return String(raw ?? '').split(/(`[^`\r\n]*`)/g).map(part => {
+      if (part.length >= 2 && part.startsWith('`') && part.endsWith('`')) {
+        return `<code class="formula">${escapeHtml(part.slice(1, -1))}</code>`;
+      }
+      return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }).join('');
+  }
+
+  function renderPremissas(markdown) {
+    const lines = markdown.split(/\r?\n/);
+    const html = [];
+    let inList = false;
+    let sectionOpen = false;
+    let firstSection = true;
+    let inCodeBlock = false;
+    let codeLines = [];
+    const closeList = () => {
+      if (inList) { html.push('</ul>'); inList = false; }
+    };
+    const closeCodeBlock = () => {
+      closeList();
+      html.push(`<pre class="formula-block"><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+      inCodeBlock = false;
+      codeLines = [];
+    };
+    const closeSection = () => {
+      if (inCodeBlock) closeCodeBlock();
+      closeList();
+      if (sectionOpen) { html.push('</div></details>'); sectionOpen = false; }
+    };
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('```')) {
+        if (inCodeBlock) closeCodeBlock();
+        else {
+          closeList();
+          inCodeBlock = true;
+          codeLines = [];
+        }
+        continue;
+      }
+      if (inCodeBlock) {
+        codeLines.push(line);
+        continue;
+      }
+      if (line.startsWith('# ')) {
+        closeSection();
+        html.push(`<h1>${renderInlineMarkdown(line.slice(2))}</h1>`);
+      } else if (line.startsWith('## ')) {
+        closeSection();
+        html.push(`<details class="premissa-section"${firstSection ? ' open' : ''}>`);
+        html.push(`<summary>${renderInlineMarkdown(line.slice(3))}</summary>`);
+        html.push('<div class="premissa-section-content">');
+        sectionOpen = true;
+        firstSection = false;
+      } else if (line.startsWith('- ')) {
+        if (!inList) { html.push('<ul>'); inList = true; }
+        html.push(`<li>${renderInlineMarkdown(line.slice(2))}</li>`);
+      } else if (line.trim() === '') {
+        closeList();
+      } else {
+        closeList();
+        html.push(`<p>${renderInlineMarkdown(line)}</p>`);
+      }
+    }
+    if (inCodeBlock) closeCodeBlock();
+    closeSection();
+    return html.join('');
+  }
+
+  status()
+    .then(() => Promise.all([calculate(), loadPremissas()]))
+    .catch(err => alert(err.message));
+</script>
+</body>
+</html>

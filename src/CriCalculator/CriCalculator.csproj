@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>server</AssemblyName>
+    <RootNamespace>CriCalculator</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\ProjectPaths.cs" Link="ProjectPaths.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Data\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="wwwroot\**\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\premissas.md" Link="premissas.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
